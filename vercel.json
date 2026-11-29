@@ -50,15 +50,5 @@
       "source": "/api/:path*",
       "destination": "/api/:path*"
     }
-  ],
-  "crons": [
-    {
-      "path": "/api/cron/cleanup-rooms",
-      "schedule": "*/15 * * * *"
-    },
-    {
-      "path": "/api/cron/update-daily-challenge",
-      "schedule": "0 0 * * *"
-    }
   ]
 }
