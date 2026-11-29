@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -35,7 +35,7 @@ interface Map {
   };
 }
 
-export default function MapsPage() {
+function MapsPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -275,5 +275,14 @@ function MapCard({ map }: { map: Map }) {
         </Button>
       </div>
     </div>
+  );
+}
+
+
+export default function MapsPage() {
+  return (
+    <Suspense fallback={<div className="flex items-center justify-center min-h-screen"><Loader2 className="w-8 h-8 animate-spin" /></div>}>
+      <MapsPageContent />
+    </Suspense>
   );
 }
