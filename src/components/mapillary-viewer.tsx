@@ -33,22 +33,28 @@ export function MapillaryViewer({
   useEffect(() => {
     if (!containerRef.current) return;
 
-    const clientToken = process.env.NEXT_PUBLIC_MAPILLARY_CLIENT_TOKEN;
+    // Fetch token from API and initialize viewer
+    const initializeViewer = async () => {
+      try {
+        // Fetch token from server
+        const response = await fetch('/api/config');
+        const config = await response.json();
+        const clientToken = config.mapillaryToken;
 
-    if (!clientToken) {
-      setError("Mapillary client token not configured");
-      return;
-    }
+        if (!clientToken) {
+          setError("Mapillary client token not configured");
+          setIsLoading(false);
+          return;
+        }
 
-    // Initialize viewer with minimal configuration
-    try {
-      const viewer = new Viewer({
-        accessToken: clientToken,
-        container: containerRef.current,
-        imageId: imageId,
-      });
+        // Initialize viewer with minimal configuration
+        const viewer = new Viewer({
+          accessToken: clientToken,
+          container: containerRef.current!,
+          imageId: imageId,
+        });
 
-      viewerRef.current = viewer;
+        viewerRef.current = viewer;
 
       // Wait for viewer to be fully ready
       viewer.on("node", () => {
@@ -92,25 +98,28 @@ export function MapillaryViewer({
         setIsLoading(false);
       });
 
-      // Timeout fallback - if nothing loads after 10 seconds, show error
-      const loadTimeout = setTimeout(() => {
-        if (isLoading) {
-          console.error("Mapillary load timeout");
-          setError("Street view loading timed out");
-          setIsLoading(false);
-        }
-      }, 10000);
+        // Timeout fallback - if nothing loads after 10 seconds, show error
+        const loadTimeout = setTimeout(() => {
+          if (isLoading) {
+            console.error("Mapillary load timeout");
+            setError("Street view loading timed out");
+            setIsLoading(false);
+          }
+        }, 10000);
 
-      setIsLoading(false);
-      
-      return () => {
-        clearTimeout(loadTimeout);
-      };
-    } catch (err) {
-      console.error("Failed to initialize Mapillary viewer:", err);
-      setError("Failed to load street view");
-      setIsLoading(false);
-    }
+        setIsLoading(false);
+
+        return () => {
+          clearTimeout(loadTimeout);
+        };
+      } catch (err) {
+        console.error("Failed to initialize Mapillary viewer:", err);
+        setError("Failed to load street view");
+        setIsLoading(false);
+      }
+    };
+
+    initializeViewer();
 
     // Cleanup
     return () => {
